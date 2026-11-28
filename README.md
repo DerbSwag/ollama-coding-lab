@@ -166,6 +166,10 @@ with all three jobs and artifact uploads successful. The subsequent Node24 refre
 at `49cf25a` passed push/PR runs and review, then PR #1 was squash-merged as `6677200`.
 Review history: `docs/security-audits/2026-11-03-final-review-node24-actions.md`.
 Operational failure root causes and mitigations: `INCIDENTS.md`.
+Local model calibration (ENG-001; advisory only — all five runs failed full
+acceptance; Ollama output never affects the security gate):
+`docs/benchmarks/2026-11-28-local-model-calibration.md` and
+`docs/benchmarks/eng-001-results.json`.
 
 ## Phase 3: demo container and supply chain
 

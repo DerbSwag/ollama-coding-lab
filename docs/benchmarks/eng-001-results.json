@@ -1,0 +1,173 @@
+{
+  "schema": "eng-001-calibration-results",
+  "version": "1.0.0",
+  "generated": "2026-11-28",
+  "status": "APPROVED LOCAL DRAFT — owner-authorized documentation implementation (2026-11-28); R05 detection scores preliminary; push NOT_AUTHORIZED",
+  "initiative": "Personal AI Engineering Assistant (not an autonomous AI platform)",
+  "repository_invariant": "Ollama output never influences deterministic security-gate decisions",
+  "baseline": {
+    "remote_main": "68728c59fbf3edb97e6c2b2ddd390a84e88b21f7",
+    "branch": "feature/local-model-calibration-evidence"
+  },
+  "environment": {
+    "shell": "Windows PowerShell 5.1",
+    "ollama": "0.40.18",
+    "gpu": "NVIDIA RTX 4060, 8 GB VRAM",
+    "transport": "loopback REST only (127.0.0.1)",
+    "scanner": "none executed; synthetic Dockerfile Variant B + simulated Trivy output"
+  },
+  "request_parameters": {
+    "endpoint": "http://127.0.0.1:11434/api/chat",
+    "stream": false,
+    "temperature": 0,
+    "prompt": {
+      "name": "synthetic Variant B",
+      "provenance": "owner-provided PowerShell execution transcript (pasted text 20261128-150453.txt, here-string lines 5-34; only PowerShell continuation markers and here-string delimiters removed)",
+      "embedded": "verbatim in Appendix A of docs/benchmarks/2026-11-28-local-model-calibration.md"
+    }
+  },
+  "runs": [
+    {
+      "run": "R01",
+      "model": "qwen3.5-echo:4b",
+      "thinking": "default",
+      "context_window": 32768,
+      "output_budget": 1024,
+      "tokens": { "input": 147, "output": 1024, "cached": 0 },
+      "durations_seconds": { "load": 0.0046559, "prompt_eval": 0.276864, "generation": 14.018648, "server_total": 14.3029637, "wall": 14.357 },
+      "unattributed_wall_overhead_seconds": 0.054,
+      "tokens_per_second_generation": 73.05,
+      "wall_status": "MEASURED",
+      "finding_scores": { "tp": null, "fp": null, "fn": null, "status": "NOT_APPLICABLE", "reason": "no final answer; thinking exhausted the output budget (1024/1024)" },
+      "task_acceptance": "FAIL"
+    },
+    {
+      "run": "R02",
+      "model": "qwen3.5-echo:4b",
+      "thinking": "false",
+      "context_window": 32768,
+      "output_budget": 1024,
+      "tokens": { "input": 149, "output": 202, "cached": null, "cached_status": "UNKNOWN" },
+      "durations_seconds": { "load": 4.8931101, "prompt_eval": 0.303733, "generation": 2.777276, "server_total": 7.9788593, "wall": 17.845 },
+      "unattributed_wall_overhead_seconds": 9.866,
+      "tokens_per_second_generation": 72.73,
+      "wall_status": "MEASURED",
+      "finding_scores": { "tp": 1, "fp": 0, "fn": 2 },
+      "task_acceptance": "FAIL"
+    },
+    {
+      "run": "R03",
+      "model": "qwen3.5-echo:4b",
+      "thinking": "true",
+      "context_window": 32768,
+      "output_budget": 4096,
+      "tokens": { "input": 147, "output": 2848, "cached": 145 },
+      "durations_seconds": { "load": 0.0065023, "prompt_eval": 0.038562, "generation": 40.304822, "server_total": 40.3693523, "wall": null },
+      "unattributed_wall_overhead_seconds": null,
+      "tokens_per_second_generation": 70.66,
+      "wall_status": "INVALID - client stopwatch 'finally' parsed as a separate PowerShell command; wall time and unattributed overhead INVALID; server-side metrics unaffected and retained",
+      "finding_scores": { "tp": 2, "fp": 1, "fn": 1 },
+      "task_acceptance": "FAIL"
+    },
+    {
+      "run": "R04",
+      "model": "qwen3.5:4b",
+      "thinking": "true",
+      "context_window": 32768,
+      "output_budget": 4096,
+      "tokens": { "input": 147, "output": 2848, "cached": 145 },
+      "durations_seconds": { "load": 0.0052248, "prompt_eval": 0.036848, "generation": 40.799215, "server_total": 40.8750878, "wall": 40.876 },
+      "unattributed_wall_overhead_seconds": 0.001,
+      "tokens_per_second_generation": 69.81,
+      "wall_status": "MEASURED",
+      "finding_scores": { "tp": 2, "fp": 1, "fn": 1 },
+      "task_acceptance": "FAIL"
+    },
+    {
+      "run": "R05",
+      "model": "qwen2.5:7b",
+      "thinking": "omitted",
+      "context_window": 8192,
+      "output_budget": 1024,
+      "tokens": { "input": 158, "output": 375, "cached": 0 },
+      "durations_seconds": { "load": 19.1983404, "prompt_eval": 11.084441, "generation": 7.101119, "server_total": 37.3958555, "wall": 37.398 },
+      "unattributed_wall_overhead_seconds": 0.002,
+      "tokens_per_second_generation": 52.81,
+      "wall_status": "MEASURED",
+      "delivered_final_answer": true,
+      "note": "R05 delivered an answer but failed full task acceptance",
+      "finding_scores": { "tp": 2, "fp": 0, "fn": 1, "status": "PRELIMINARY - finding-detection assessment only; separate from strict impact-correctness scoring" },
+      "task_acceptance": "FAIL"
+    }
+  ],
+  "totals": {
+    "input_tokens": 748,
+    "generated_tokens": 7297,
+    "total_tokens": 8045,
+    "excludes": "initial invalid prompt request",
+    "verified": "per-run sums independently re-checked against the run table"
+  },
+  "metric_definitions": {
+    "tokens_per_second_generation": "output tokens / generation-phase seconds (rounded to 2 dp; <=0.01 variance from intermediate rounding)",
+    "server_total": "server-reported total duration; exceeds load+prompt_eval+generation by <0.04 s per run (unlisted components/rounding)",
+    "wall": "client-side PowerShell stopwatch; null when the stopwatch failed",
+    "cached": "prompt tokens served from prompt cache; null when unknown"
+  },
+  "reconciliation_checks": {
+    "phase_sum_vs_server_residual_seconds": { "R01": 0.0027958, "R02": 0.0047402, "R03": 0.019466, "R04": 0.0338, "R05": 0.0119551 },
+    "tokens_per_second_derivation": "output/generation reproduces every reported figure within +/-0.01"
+  },
+  "gpu_snapshots": {
+    "class": "point-in-time post-request snapshots - NOT peak measurements; no causal attribution of temperature differences is made",
+    "R04": { "vram_mib": "5723/8188", "temperature_c": 43, "utilization_percent": 1, "running_model_label": "qwen3.5-echo:4b", "note": "label showed Echo while base qwen3.5:4b was the requesting model - consistent with shared-blob storage; runner reuse UNVERIFIED" },
+    "R05": { "vram_mib": "6080/8188", "temperature_c": 75, "utilization_percent": 98, "running_model": "qwen2.5:7b", "loaded_size": "5.1 GB", "context": 8192, "gpu_offloading": "100%" }
+  },
+  "model_artifacts": {
+    "echo_vs_base": "identical blob references; identical template, renderer and parser; observed default-parameter difference: Echo explicitly sets num_ctx=32768",
+    "observed_blob_references_owner_supplied": [
+      "sha256:a9d0a3e1d8c91732a3812becd31f8d4a8ff57414903f226306069f0437e2ac50",
+      "sha256:e56a899b1540860385465756dd308c84417410b94dbc1c380adffd20a921ca60"
+    ],
+    "blob_reference_provenance": "observed references supplied by owner; NOT independently computed by the agent",
+    "runner_reuse": "UNVERIFIED"
+  },
+  "r05_scoring": {
+    "preliminary": true,
+    "tp": 2,
+    "fp": 0,
+    "fn": 1,
+    "precision": "100%",
+    "recall": "66.67%",
+    "f1": "80%",
+    "deduplication": "scanner error and missing report are one underlying issue, counted once",
+    "quality_defects_recorded_separately": ["unsupported severity labels", "inaccurate privilege claims", "incomplete remediation"],
+    "disclosure": "strict impact-correctness scoring may produce a lower score; preliminary detection scores are separate from strict impact-correctness scoring"
+  },
+  "deviations": [
+    { "id": "D1", "summary": "initial invalid prompt execution before R01", "disposition": "excluded from all token totals; details retained by owner" },
+    { "id": "D2", "summary": "R03 wall measurement invalid - 'finally' parsed as a separate PowerShell command", "disposition": "server-side metrics unaffected and retained" },
+    { "id": "D3", "summary": "R01 thinking budget exhaustion (1024/1024, no final answer)", "disposition": "valid measurement of the exhaustion failure mode" },
+    { "id": "D4", "summary": "R02 unattributed wall overhead 9.866 s", "disposition": "measured, unattributed; cause not established" }
+  ],
+  "deviation_classification": "benchmark execution deviations, NOT confirmed security incidents; no real scanner executed; security gate unaffected",
+  "limitations": [
+    "single repeated synthetic fixture; no fixture variation",
+    "no independent blinded reviewer - scoring reliability UNVERIFIED",
+    "Manual Baseline: NOT_RUN",
+    "Productivity Gain: NOT_MEASURED",
+    "electricity cost: NOT_MEASURED",
+    "peak GPU/VRAM: NOT_MEASURED (snapshots only)",
+    "runner reuse: UNVERIFIED",
+    "real security-gate enforcement with a model in the loop: NOT_RUN",
+    "R02 cached tokens UNKNOWN; R05 prompt-eval mechanism UNVERIFIED",
+    "no production readiness claim - Production NO-GO"
+  ],
+  "governance": {
+    "FND-001-004": "OPEN",
+    "RG-01": "BLOCKED",
+    "RG-02": "HOLD",
+    "dedicated_vm": "DEFERRED",
+    "autonomous_execution": "NOT_AUTHORIZED",
+    "production": "NO-GO"
+  }
+}
