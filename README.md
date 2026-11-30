@@ -3,6 +3,15 @@
 Local AI coding assistant lab for Windows 11, Ollama, VS Code and Cline.
 Ollama explains findings; **only static analysis determines the security gate**.
 
+## Architecture blueprint
+
+[![Repository architecture blueprint](docs/assets/architecture.png)](docs/architecture.md)
+
+[Component, port and flow reference with Mermaid](docs/architecture.md) covers
+hosts, API/health, runtime validation, image/SBOM evidence, CI/CD and monitoring.
+Last inspected 2026-11-30. Runtime availability is explicitly marked unverified
+when Docker Engine cannot be reached; database and backup services are not defined.
+
 ## Security audit pipeline
 
 Phase 3 is isolated on `feature/container-runtime-supply-chain`, based on verified

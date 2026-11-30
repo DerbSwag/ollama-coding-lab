@@ -2,7 +2,7 @@
 
 # Architecture grounded in repository evidence
 
-Inspected 2026-11-27 at source commit `0bc5c0d6683598fda1600f8d48bf5ca4ea96d5a2`.
+Inspected 2026-11-30 at source commit `68728c59fbf3edb97e6c2b2ddd390a84e88b21f7`.
 This diagram describes configured execution paths, not a confirmed deployment.
 Local Windows workspace was accessible; `docker info` and `docker ps` both failed
 because `dockerDesktopLinuxEngine` pipe was absent. Running containers, published
@@ -35,6 +35,28 @@ flowchart TB
   Evidence --> Artifacts[GitHub artifacts: 7 days]
   Optional[Collect-Evidence with IncludeOllama] -.-> Ollama[Optional localhost:11434 metadata only]
 ```
+
+## Reading the six blueprint sections
+
+| Section | What to inspect | Source of truth |
+| --- | --- | --- |
+| 01 Infra / Hosts | Local Windows workspace, Linux container target, GitHub runner OS; runtime availability | Workflow `runs-on`, validator platform and current Docker inspection |
+| 02 App / Services | HTTP routes, bind address, health probe and timeout | `server.js`, `healthcheck.js`, `Dockerfile` |
+| 03 Runtime / Image Flow | Build, loopback publishing, container controls and cleanup | `scripts/validate-container.mjs` |
+| 04 Data / SBOM / Retention | Image export, scanner cache, SBOM provenance and evidence retention; no database or backup service | Validator, workflow artifact allowlists |
+| 05 CI/CD | PR/push audit chain and separate schedule/manual static scan | Both `.github/workflows/*.yml` files |
+| 06 Security / Monitoring | Scanner policy, health status, lifecycle logs and optional Ollama metadata | `security-tools.json`, gate script, collector and API |
+
+The scheduled workflow skips its full scan on PR events; the separate Security
+Audit workflow still runs its PR security and container validation chain. No
+production IP address, deployed service state or monitoring platform is inferred.
+
+Remote documentation added in `f9d6b9f` records a separate, historical local-model
+calibration using `http://127.0.0.1:11434/api/chat`. See
+[ENG-001 calibration](benchmarks/2026-11-28-local-model-calibration.md).
+This is advisory benchmark evidence, not an active workflow integration or a
+current availability check; all five runs failed full acceptance. It does not
+alter the security-gate topology shown here.
 
 ## Components, ports and flows
 
