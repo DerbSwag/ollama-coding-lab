@@ -14,10 +14,12 @@ when Docker Engine cannot be reached; database and backup services are not defin
 
 ## Security audit pipeline
 
-Phase 3 is isolated on `feature/container-runtime-supply-chain`, based on verified
-`main` commit `6677200`. The original Phase 1-2 jobs scan files without building or
-executing the app. Phase 3 adds a separate container runtime/supply-chain job.
-Neither path deploys, uses `npm install`, or calls Ollama/cloud LLM APIs.
+Phase 3 (container runtime and supply chain validation) was merged into `main` in
+PR #2 (`c506abb`), followed by the weekly Scheduled Security Scan in PR #3
+(`0bc5c0d`) and ENG-001 local model calibration evidence in PR #4 (`f9d6b9f`).
+The original Phase 1-2 jobs scan files without building or executing the app, while
+Phase 3 adds a separate container runtime/supply-chain job. Neither path deploys,
+uses `npm install`, or calls Ollama/cloud LLM APIs.
 
 | Check | Blocking policy |
 | --- | --- |
@@ -67,15 +69,16 @@ powershell -NoProfile -File .\scripts\Invoke-SecurityAudit.ps1
 $LASTEXITCODE
 Get-Content .\.evidence\gate.json
 
-# Offline tests of clean/findings/error handling.
+# Offline tests of clean/findings/error handling and scheduled workflow contracts.
 powershell -NoProfile -File .\tests\Test-SecurityGate.ps1
+powershell -NoProfile -File .\tests\Test-ScheduledWorkflow.ps1
 
 # Real scanners: verify fixture rejection AND root baseline acceptance.
 powershell -NoProfile -File .\tests\Test-ScannerIntegration.ps1
 $LASTEXITCODE
 
-# Phase 3 API, process failure and image-policy/provenance tests.
-node --test tests/api.test.mjs tests/supply-chain.test.mjs
+# Phase 3 API, process failure, image-policy/provenance, and offline eval-scorer tests.
+node --test tests/api.test.mjs tests/supply-chain.test.mjs tests/eval-scorer.test.mjs
 
 # Build, verify runtime/recovery, generate SBOM and enforce image policy.
 node scripts/validate-container.mjs
@@ -174,8 +177,14 @@ Phase 2 at `0b2e1d4` passed the [PR workflow](https://github.com/DerbSwag/ollama
 with all three jobs and artifact uploads successful. The subsequent Node24 refresh
 at `49cf25a` passed push/PR runs and review, then PR #1 was squash-merged as `6677200`.
 Review history: `docs/security-audits/2026-11-03-final-review-node24-actions.md`.
+Phase 3 container runtime and supply-chain validation was merged in PR #2 (`c506abb`),
+and the weekly Scheduled Security Scan workflow was merged in PR #3 (`0bc5c0d`).
+Hosted CI on `main` (`168a8de`) passed both `Security Audit`
+([run 46349391712](https://github.com/DerbSwag/ollama-coding-lab/actions/runs/46349391712))
+and weekly `Scheduled Security Scan`
+([run 52084722901](https://github.com/DerbSwag/ollama-coding-lab/actions/runs/52084722901)).
 Operational failure root causes and mitigations: `INCIDENTS.md`.
-Local model calibration (ENG-001; advisory only — all five runs failed full
+Local model calibration (ENG-001, merged in PR #4 `f9d6b9f`; advisory only — all five runs failed full
 acceptance; Ollama output never affects the security gate):
 `docs/benchmarks/2026-11-28-local-model-calibration.md` and
 `docs/benchmarks/eng-001-results.json`.
@@ -214,7 +223,9 @@ evidence with 7-day retention, excluding archives/caches. Review evidence for pa
 and metadata before sharing. Abrupt termination or engine loss may require manual
 cleanup of the exact recorded owned names.
 
-Validated locally on Windows/Docker Desktop; Phase 3 hosted CI is **NOT_RUN** until
-an explicitly authorized push. See [RUNBOOK.md](RUNBOOK.md) and
+Validated locally on Windows/Docker Desktop and merged into `main` in PR #2
+(`c506abb`), with hosted `Security Audit` passing on `main` (`168a8de`,
+[run 46349391712](https://github.com/DerbSwag/ollama-coding-lab/actions/runs/46349391712)).
+See [RUNBOOK.md](RUNBOOK.md) and
 `docs/security-audits/2026-11-03-phase3-container-runtime-supply-chain.md` for commands,
 results, image/SBOM identities, limitations and rollback procedures.

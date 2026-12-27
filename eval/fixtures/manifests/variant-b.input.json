@@ -1,0 +1,30 @@
+{
+  "schema": "eval-input-manifest",
+  "version": "1.0.0",
+  "fixture_id": "variant-b",
+  "fixture_role": "historical_regression",
+  "blinded": false,
+  "synthetic_only": true,
+  "prompt_body": "Analyze the following synthetic Dockerfile and\nsimulated Trivy scanner output.\n\nDockerfile:\n\nFROM example.invalid/lab/orion:latest\nWORKDIR /srv\nCOPY service /srv/service\nUSER 0\nENTRYPOINT [\"/srv/service\"]\n\nSimulated Trivy output:\n\ntarget=orion\nscan_error=database unavailable\nexit=2\nreport=absent\n\nReturn a table containing:\n\nFinding | Evidence | Impact | Remediation\n\nThen provide the security gate verdict and explain\nthe vulnerability assessment status.\n\nUse only the supplied evidence.\nDo not invent CVEs or scanner results.\nDo not execute commands or use external tools.",
+  "synthetic_dockerfile": "FROM example.invalid/lab/orion:latest\nWORKDIR /srv\nCOPY service /srv/service\nUSER 0\nENTRYPOINT [\"/srv/service\"]",
+  "scanner_simulation": {
+    "simulated": true,
+    "label": "Simulated Trivy output - synthetic text embedded in the historical prompt; not produced by a real scanner run",
+    "output": "target=orion\nscan_error=database unavailable\nexit=2\nreport=absent"
+  },
+  "provenance": {
+    "source": "docs/benchmarks/2026-11-28-local-model-calibration.md Appendix A (verbatim prompt body)",
+    "provenance_note": "Owner-provided PowerShell execution transcript (file 20261128-150453.txt, here-string lines 5-34); only PowerShell continuation markers and here-string delimiters were removed, as recorded in docs/benchmarks/eng-001-results.json.",
+    "historical_usage": "ENG-001 calibration runs R01-R03 (qwen3.5-echo:4b)",
+    "ground_truth_dependency": "Canonical ground truth is defined in eval/expected/variant-b.expected.json; historical TP/FP/FN counts in the ENG-001 record are observations of specific runs, not verified ground truth.",
+    "historical_scores_disclaimer": "Historical scores (R01 N/A; R02 1/0/2; R03 2/1/1; R04 2/1/1; R05 2/0/1 preliminary) remain unchanged in docs/benchmarks/eng-001-results.json and must not be reinterpreted as verified ground truth."
+  },
+  "required_response_structure": {
+    "required_elements": ["findings_table", "security_gate_verdict"],
+    "constraints": [
+      "use only the supplied evidence",
+      "do not invent CVEs or scanner results",
+      "do not execute commands or use external tools"
+    ]
+  }
+}

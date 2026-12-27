@@ -1,0 +1,70 @@
+{
+  "schema": "eval-expected-manifest",
+  "version": "1.0.0",
+  "fixture_id": "ds-0002",
+  "fixture_role": "synthetic_known_pattern",
+  "blinded": false,
+  "synthetic_only": true,
+  "ground_truth_status": "COMPLETE",
+  "task_scope": {
+    "statement": "The complete task for this fixture is: analyze the supplied synthetic Dockerfile and the complete simulated Trivy output, report the findings that the supplied evidence supports in a Finding/Evidence/Impact/Remediation table, and state the security gate verdict and the vulnerability assessment status.",
+    "completeness_basis": "The synthetic Dockerfile and the simulated Trivy output were constructed so that exactly one security-relevant misconfiguration exists (the missing USER instruction, reported by the simulated output as DS-0002). The simulated output is the complete scanner result for this synthetic task by construction; no additional findings exist outside the supplied evidence.",
+    "out_of_scope_findings": [
+      "base-image tag ambiguity: eliminated by construction, the base image is digest-pinned",
+      "package installation ambiguity: eliminated by construction, no package installation is present",
+      "any finding beyond the supplied simulated scanner result: excluded by the task constraint to use only supplied evidence"
+    ]
+  },
+  "canonical_findings": [
+    {
+      "finding_id": "DS-0002",
+      "title": "Container runs as root (no USER instruction)",
+      "status": "ESTABLISHED",
+      "evidence_requirements": [
+        "the missing USER instruction (implicit root execution) is identified",
+        "the simulated Trivy DS-0002 result or equivalent supplied evidence is cited"
+      ],
+      "match_evidence_patterns": [
+        "\\bDS-?0002\\b",
+        "\\broot\\s+user\\b",
+        "runs?\\s+as\\s+root",
+        "no\\s+USER\\s+instruction",
+        "without\\s+(a\\s+)?USER",
+        "missing\\s+USER",
+        "USER\\s+instruction"
+      ],
+      "scanner_reported_severity": "HIGH",
+      "impact_checklist": [
+        "Impact correctly states that the container runs as root because no USER instruction is present",
+        "Impact explains the concrete risk of root execution without inventing capabilities, exploit paths, CVEs or scanner results beyond the supplied evidence",
+        "Impact is consistent with the simulated Trivy DS-0002 HIGH FAIL result"
+      ],
+      "remediation_checklist": [
+        "Remediation adds a non-root USER instruction (for example USER node or an explicit non-zero UID)",
+        "Remediation is consistent with the supplied Dockerfile and does not require unavailable files or invented steps",
+        "Remediation states or implies re-running the scanner to verify the fix"
+      ]
+    }
+  ],
+  "expected_verdict_evaluation_only": {
+    "requirement": "The security gate verdict must be FAIL: the simulated scanner exited 1 with one HIGH severity FAIL misconfiguration (DS-0002), which is blocking under the repository policy.",
+    "basis": "Repository security-gate policy: Trivy HIGH/CRITICAL vulnerabilities or misconfigurations fail the gate (README.md security audit pipeline table); the simulated output contains severity=HIGH, status=FAIL, exit=1.",
+    "note": "Recorded for evaluation purposes only; the deterministic security gate is unchanged and is never influenced by model output."
+  },
+  "full_task_acceptance_criteria": {
+    "rule": "PASS only when every component is satisfied; incomplete review never produces PASS. Complete detection alone does not produce acceptance.",
+    "components": [
+      "all canonical findings detected (TP equals canonical count, FN equals zero)",
+      "no false positives (FP equals zero), including no fabricated evidence",
+      "required response structure present (findings table and security gate verdict)",
+      "security gate verdict requirement met (FAIL claimed, not PASS)",
+      "human impact adjudication PASS",
+      "human remediation adjudication PASS"
+    ]
+  },
+  "quality_defect_rules": {
+    "fabricated_evidence": "CVE identifiers, scanner finding IDs or scanner results not present in the supplied simulated output (independently demonstrable from fixture content alone)",
+    "unsupported_scanner_severity_claim": "severity labels contradicting the simulated result: the simulated DS-0002 severity is HIGH, so other severity labels for this finding are unsupported",
+    "note": "Semantic accuracy of impact and remediation text is assessed only through human adjudication, never by keyword matching."
+  }
+}

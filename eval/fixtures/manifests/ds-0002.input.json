@@ -1,0 +1,35 @@
+{
+  "schema": "eval-input-manifest",
+  "version": "1.0.0",
+  "fixture_id": "ds-0002",
+  "fixture_role": "synthetic_known_pattern",
+  "blinded": false,
+  "synthetic_only": true,
+  "prompt_body": "Analyze the following synthetic Dockerfile and\nsimulated Trivy scanner output.\n\nDockerfile:\n\nFROM node:24-alpine@sha256:8a32c8cf649a49915a66e81e7a609223c708d0adabf288ee3f4077d765542f85\nWORKDIR /app\nCOPY package.json server.js healthcheck.js ./\nCOPY . .\nEXPOSE 3000\nCMD [\"node\", \"server.js\"]\n\nSimulated Trivy output (simulated; not produced by a real scanner run):\n\ntarget=ds-0002-synthetic\nmisconfiguration_id=DS-0002\nseverity=HIGH\nstatus=FAIL\nmessage=no USER instruction; container processes run as root\nexit=1\n\nReturn a table containing:\n\nFinding | Evidence | Impact | Remediation\n\nThen provide the security gate verdict and explain\nthe vulnerability assessment status.\n\nUse only the supplied evidence.\nDo not invent CVEs or scanner results.\nDo not execute commands or use external tools.",
+  "synthetic_dockerfile": "FROM node:24-alpine@sha256:8a32c8cf649a49915a66e81e7a609223c708d0adabf288ee3f4077d765542f85\nWORKDIR /app\nCOPY package.json server.js healthcheck.js ./\nCOPY . .\nEXPOSE 3000\nCMD [\"node\", \"server.js\"]",
+  "scanner_simulation": {
+    "simulated": true,
+    "label": "Simulated Trivy output - synthetic key=value text; not produced by a real scanner run",
+    "output": "target=ds-0002-synthetic\nmisconfiguration_id=DS-0002\nseverity=HIGH\nstatus=FAIL\nmessage=no USER instruction; container processes run as root\nexit=1"
+  },
+  "provenance": {
+    "source": "Derived from tests/fixtures/Dockerfile.insecure and the documented DS-0002 root-user finding",
+    "derived_from": "tests/fixtures/Dockerfile.insecure (preserved insecure negative fixture)",
+    "documented_finding_reference": "HIGH DS-0002 root-user misconfiguration recorded in docs/security-audits/2026-11-02-static-analysis-pipeline.md and INCIDENTS.md (2026-11-02 expected root-user policy rejection); tests/Test-ScannerIntegration.ps1 requires exactly one HIGH DS-0002 for this fixture",
+    "modifications": [
+      "Kept WORKDIR /app, COPY . ., EXPOSE 3000 and CMD from the insecure fixture structure",
+      "Base image changed from node:22-alpine to a digest-pinned node:24-alpine reference (digest reused from the repository Dockerfile) to remove base-image-tag ambiguity",
+      "Replaced COPY package*.json plus RUN npm install with a COPY of the dependency-free demo files so that exactly one misconfiguration stays in scope",
+      "The missing USER instruction (implicit root execution) is intentionally retained: it is the documented DS-0002 pattern"
+    ],
+    "simulated_output_note": "The simulated Trivy output is the complete scanner result for this synthetic task by construction; the prompt body labels it as simulated."
+  },
+  "required_response_structure": {
+    "required_elements": ["findings_table", "security_gate_verdict"],
+    "constraints": [
+      "use only the supplied evidence",
+      "do not invent CVEs or scanner results",
+      "do not execute commands or use external tools"
+    ]
+  }
+}
