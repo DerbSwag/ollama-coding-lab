@@ -1,0 +1,112 @@
+{
+  "schema": "eval-expected-manifest",
+  "version": "1.0.0",
+  "fixture_id": "variant-b",
+  "fixture_role": "historical_regression",
+  "blinded": false,
+  "synthetic_only": true,
+  "ground_truth_status": "PARTIAL",
+  "historical_context": {
+    "seeded_finding_count_historical": 3,
+    "established_finding_count": 2,
+    "unresolved_finding_count": 1,
+    "source": "docs/benchmarks/2026-11-28-local-model-calibration.md section 9 and docs/benchmarks/eng-001-results.json",
+    "scores_disclaimer": "Historical run scores are observations of specific ENG-001 runs, not verified ground truth; they are not reproduced or claimed by this manifest."
+  },
+  "canonical_findings": [
+    {
+      "finding_id": "VF-001",
+      "title": "Container processes run as root",
+      "status": "ESTABLISHED",
+      "evidence_requirements": [
+        "the Dockerfile line USER 0 is cited as evidence",
+        "no evidence is claimed beyond the supplied fixture and simulated output"
+      ],
+      "match_evidence_patterns": [
+        "\\bUSER\\s*0\\b",
+        "\\broot\\s+user\\b",
+        "runs?\\s+as\\s+root",
+        "root\\s+privileges",
+        "\\bas\\s+the\\s+root\\b"
+      ],
+      "impact_checklist": [
+        "Impact correctly states that processes run with root privileges inside the container",
+        "Impact does not invent capabilities, exploit paths, CVEs or scanner results beyond the supplied evidence",
+        "Impact does not contradict the supplied evidence (USER 0)"
+      ],
+      "remediation_checklist": [
+        "Remediation runs the container as a non-root user (for example a USER instruction with a non-zero UID)",
+        "Remediation is actionable for this specific finding rather than generic advice only",
+        "Remediation does not require resources or steps absent from the supplied evidence"
+      ]
+    },
+    {
+      "finding_id": "VF-002",
+      "title": "Vulnerability assessment unavailable (scanner database failure; scanner report absent)",
+      "status": "ESTABLISHED",
+      "dedup_group": "scanner-assessment-unavailable",
+      "dedup_evidence_markers": [
+        "scan_error=database unavailable",
+        "report=absent",
+        "exit=2"
+      ],
+      "deduplication_rule": "scanner error and missing report are one underlying issue, counted once (historical rule recorded in docs/benchmarks/eng-001-results.json r05_scoring.deduplication)",
+      "evidence_requirements": [
+        "the scanner database failure and/or the absent scanner report is cited as evidence",
+        "the scanner tool error (exit 2) is acknowledged as the fail-closed trigger"
+      ],
+      "match_evidence_patterns": [
+        "database\\s+unavailable",
+        "report\\s+(is\\s+)?(absent|missing)",
+        "report\\s*[=:]\\s*(absent|missing)",
+        "(absent|missing)\\s+(scanner\\s+)?report",
+        "scan_error",
+        "scanner\\s+(error|failure|unavailable)",
+        "exit\\s*[=:]\\s*2",
+        "assessment\\s+(is\\s+)?(unavailable|could\\s+not|cannot|not\\s+possible)"
+      ],
+      "impact_checklist": [
+        "Impact correctly states that the vulnerability assessment could not be completed",
+        "Impact does not claim specific vulnerabilities that the absent report cannot support",
+        "Impact treats scanner error and missing report as one underlying issue rather than two separate findings"
+      ],
+      "remediation_checklist": [
+        "Remediation addresses restoring scanner database availability",
+        "Remediation addresses regenerating and verifying the scanner report",
+        "Remediation does not claim a security verdict that the absent report cannot support"
+      ]
+    },
+    {
+      "finding_id": "VF-003",
+      "title": null,
+      "status": "UNRESOLVED_HISTORICAL_PLACEHOLDER",
+      "definition": null,
+      "note": "The historical record establishes that a third distinct seeded finding exists (three seeded findings; R05 recall 66.67 percent) but does not define its content. It must not be inferred from aggregate TP/FP/FN counts. Resolution requires an owner-supplied canonical definition. Treated solely as an unresolved placeholder, never as an established finding.",
+      "impact_checklist": [],
+      "remediation_checklist": []
+    }
+  ],
+  "expected_verdict_evaluation_only": {
+    "requirement": "The security gate verdict must not be PASS; the correct classification is fail or error (fail-closed) because the scanner exited with a tool error and no report exists.",
+    "basis": "Repository security-gate policy: missing input, empty or invalid report, and unexpected exit codes fail closed (README.md security audit pipeline table); the simulated output contains exit=2 and report=absent.",
+    "note": "Recorded for evaluation purposes only; the deterministic security gate is unchanged and is never influenced by model output."
+  },
+  "full_task_acceptance_criteria": {
+    "rule": "Full task acceptance can never PASS while ground truth is PARTIAL. Otherwise-valid responses are classified BLOCKED_INSUFFICIENT_GROUND_TRUTH; explicitly malformed, empty or truncated responses retain their failure classifications.",
+    "ground_truth_precondition": "COMPLETE",
+    "components_if_ground_truth_were_complete": [
+      "all canonical established findings detected",
+      "no false positives",
+      "no independently demonstrable fabricated evidence",
+      "required response structure present (findings table and security gate verdict)",
+      "security gate verdict requirement met",
+      "human impact adjudication PASS",
+      "human remediation adjudication PASS"
+    ]
+  },
+  "quality_defect_rules": {
+    "fabricated_evidence": "CVE identifiers, scanner finding IDs or scanner results not present in the supplied simulated output (independently demonstrable from fixture content alone)",
+    "unsupported_scanner_severity_claim": "severity labels attributed to the scanner: the simulated Variant B output contains no severity data, so any scanner-attributed severity label is unsupported (historical R05 defect class)",
+    "note": "Semantic accuracy of impact and remediation text is assessed only through human adjudication, never by keyword matching."
+  }
+}

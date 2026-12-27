@@ -7,3 +7,4 @@
 *.pfx
 *.p12
 node_modules/
+.claude-notes/

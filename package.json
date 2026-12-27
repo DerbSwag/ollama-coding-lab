@@ -6,7 +6,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "start": "node server.js",
-    "test": "node --test tests/api.test.mjs tests/supply-chain.test.mjs",
+    "test": "node --test tests/api.test.mjs tests/supply-chain.test.mjs tests/eval-scorer.test.mjs",
     "validate:container": "node scripts/validate-container.mjs"
   }
 }
